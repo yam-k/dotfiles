@@ -232,9 +232,11 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
     (delete-file org-directory))
   (make-directory org-directory t))
 
-;;;; orgファイルの初期表示 ------------------------------------------
-(setopt org-startup-folded 'content
-        org-startup-indented t)
+;;;; orgファイルを開いた時に折り畳んだ状態で表示 --------------------
+;; (setopt org-startup-folded 'content)
+
+;;;; 階層ごとにインデントして表示する -------------------------------
+(setopt org-startup-indented t)
 
 ;;;; TODOの状態の種類 -----------------------------------------------
 (setopt org-todo-keywords '((sequence
