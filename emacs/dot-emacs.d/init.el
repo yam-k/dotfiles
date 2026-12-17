@@ -112,7 +112,7 @@
 (require 'which-key)
 (setopt which-key-mode t)
 
-;;; layered-map =====================================================
+;;; layered-mapマクロ ===============================================
 ;; key sequenceを階層的に設定する用のマクロ.
 ;; 使いたいキーがデフォルトと被るのが嫌なので、
 ;; これを使って"C-z"に簡易的な階層メニューを設定する.
@@ -143,7 +143,7 @@
   (symbol-value (layered-map-id layer)))
 
 ;;;; 補助マクロ -----------------------------------------------------
-(defmacro layered-map-make-layer (layer key &optional parent display-name)
+(defmacro layered-map-make-layer (layer key &optional display-name parent)
   "レイヤーを作成する.
 LAYERは作成するレイヤー名.
 KEYはレイヤーを呼び出すキーシークエンス.
@@ -170,16 +170,26 @@ KEYはコマンドを呼び出すキーシークエンス. レイヤーの呼び
 FUNCは呼び出すコマンド.
 DISPLAY-STRINGはwhich-keyでの表示文字列."
   (let ((sequence (layered-map-sequence key layer)))
-    (remove nil
-            `(progn
-               ,(when display-name
-                  `(add-to-list 'which-key-replacement-alist
-                                (quote ,(cons (cons sequence (symbol-name (eval func)))
-                                              (cons sequence display-name)))))
-               (keymap-set ,(layered-map-symbol layer) ,key ,func)))))
+    (if display-name
+        `(progn
+           (add-to-list 'which-key-replacement-alist
+                        (quote ,(cons (cons sequence (symbol-name (eval func)))
+                                      (cons sequence display-name))))
+           (keymap-set ,(layered-map-symbol layer) ,key ,func))
+      `(keymap-set ,(layered-map-symbol layer) ,key ,func))))
 
 ;;;; 本体 -----------------------------------------------------------
-(defmacro layered-map-define-layer (layer key &optional parent &rest defs)
+(defmacro layered-map-add-commands (layer &rest defs)
+  "レイヤーにコマンドを連続して登録する.
+LAYERはコマンドを登録するレイヤー.
+DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリストを列挙できる."
+  (declare (indent defun))
+  `(progn
+     ,@(mapcar (lambda (def)
+                 `(layered-map-add-command ,layer ,(nth 0 def) ,(nth 1 def) ,(nth 2 def)))
+               defs)))
+
+(defmacro layered-map-define-layer (layer key &optional display-name parent &rest defs)
   "レイヤーを定義する.
 LAYERは作成するレイヤー名.
 KEYはレイヤーを呼び出すキーシークエンス.
@@ -189,11 +199,9 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
   (declare (indent defun))
   `(progn
      ;; レイヤーを作成
-     (layered-map-make-layer ,layer ,key ,parent)
+     (layered-map-make-layer ,layer ,key ,display-name ,parent)
      ;; レイヤーにコマンドを登録
-     ,@(mapcar (lambda (def)
-                 `(layered-map-add-command ,layer ,(nth 0 def) ,(nth 1 def) ,(nth 2 def)))
-               defs)))
+     (layered-map-add-commands ,layer ,@defs)))
 
 ;;;; トップメニューの作成 -------------------------------------------
 (layered-map-define-layer top "C-z")
@@ -299,7 +307,7 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
           org-latex-default-class "article"))
 
 ;;;; キーバインド ---------------------------------------------------
-(layered-map-define-layer org "o" top
+(layered-map-define-layer org "o" nil top
   ("a" #'org-agenda)
   ("c" #'org-capture)
   ("l" #'org-store-link))
@@ -325,7 +333,7 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
 (org-roam-db-autosync-mode)
 
 ;;;; キーバインド ---------------------------------------------------
-(layered-map-define-layer roam "r" org
+(layered-map-define-layer roam "r" nil org
   ("C" #'org-roam-dailies-capture-today)
   ("b" #'org-roam-buffer-toggle)
   ("c" #'org-roam-capture)
@@ -352,7 +360,7 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
 (add-to-list 'corfu-margin-formatters #'kind-icon-margin-formatter)
 
 ;;;; キーバインド ---------------------------------------------------
-(layered-map-define-layer corfu/cape "c" top
+(layered-map-define-layer corfu/cape "c" nil top
   ("p" #'completion-at-point)
   ("t" #'complete-tag)
   ("d" #'cape-dabbrev)
@@ -395,7 +403,7 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
         popper-echo-mode t)
 
 ;;;; キーバインド ---------------------------------------------------
-(layered-map-define-layer popper "p" top
+(layered-map-define-layer popper "p" nil top
   ("t" #'popper-toggle)
   ("c" #'popper-cycle)
   ("T" #'popper-toggle-type))
@@ -413,7 +421,7 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
 (package-install 'magit)
 
 ;;;; キーバインド ---------------------------------------------------
-(layered-map-define-layer magit "m" top
+(layered-map-define-layer magit "m" nil top
   ("d" #'magit-dispatch)
   ("i" #'magit-init)
   ("s" #'magit-status))
