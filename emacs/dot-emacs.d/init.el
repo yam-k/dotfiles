@@ -309,6 +309,29 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
 (with-eval-after-load 'ox
   (require 'ox-pandoc))
 
+;;; org-roam ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+;;;; 設定 -----------------------------------------------------------
+(package-install 'org-roam)
+
+;; org-roamのディレクトリ -------------------------------------------
+(setopt org-roam-directory (expand-file-name "roam" org-directory))
+(setopt org-roam-dailies-directory "daily/")
+(unless (file-directory-p org-roam-directory)
+  (when (file-exists-p org-roam-directory)
+    (delete-file org-roam-directory))
+  (make-directory org-roam-directory t))
+
+;; キャッシュの自動更新 ---------------------------------------------
+(org-roam-db-autosync-mode)
+
+;;;; キーバインド ---------------------------------------------------
+(layered-map-define-layer roam "r" org
+  ("C" #'org-roam-dailies-capture-today)
+  ("b" #'org-roam-buffer-toggle)
+  ("c" #'org-roam-capture)
+  ("f" #'org-roam-node-find)
+  ("i" #'org-roam-node-insert))
+
 ;;; corfu/cape ++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ;;;; 本体 -----------------------------------------------------------
 (package-install 'corfu)
