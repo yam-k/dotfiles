@@ -309,7 +309,7 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
 ;;;; キーバインド ---------------------------------------------------
 (layered-map-define-layer org "o" nil top
   ("a" #'org-agenda)
-  ("c" #'org-capture)
+  ("C" #'org-capture)
   ("l" #'org-store-link))
 
 ;;; org-pandoc ++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -333,10 +333,10 @@ DEFSは、`layered-map-add-command'に渡すkey、func、display-nameのリス�
 (org-roam-db-autosync-mode)
 
 ;;;; キーバインド ---------------------------------------------------
-(layered-map-define-layer roam "r" nil org
-  ("C" #'org-roam-dailies-capture-today)
+(layered-map-add-commands org
   ("b" #'org-roam-buffer-toggle)
   ("c" #'org-roam-capture)
+  ("d" #'org-roam-dailies-capture-today)
   ("f" #'org-roam-node-find)
   ("i" #'org-roam-node-insert))
 
