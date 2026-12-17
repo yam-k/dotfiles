@@ -327,7 +327,9 @@ hl.define_submap("extra-command", "reset", function()
                      hl.bind("K", hl.dsp.window.close())
 
                      -- hyprlandを終了する
-                     hl.bind("C", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+                     -- Win+x c だと、emacsやnyxtの後に暴発するので、Win+x F4に変更。
+                     hl.bind("F4", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+                     -- hl.bind("C", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 
                      -- フォーカスしているウィンドウの枠組みを移動
                      hl.bind("B", hl.dsp.layout("swapcol l"))
